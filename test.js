@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const {decodeHeartRate,stats,duration,zoneIndex}=require('./core.js');
+const view=(...bytes)=>new DataView(Uint8Array.from(bytes).buffer);
+assert.deepEqual(decodeHeartRate(view(0,142)),{bpm:142,contact:null,rr:[]});
+assert.deepEqual(decodeHeartRate(view(23,44,1,0,4)),{bpm:300,contact:true,rr:[1000]});
+assert.deepEqual(decodeHeartRate(view(4,90)),{bpm:90,contact:false,rr:[]});
+assert.deepEqual(decodeHeartRate(view(24,110,42,0,0,2)),{bpm:110,contact:null,rr:[500]});
+assert.throws(()=>decodeHeartRate(view(1,42)));
+assert.equal(duration(3661.9),'01:01:01');assert.equal(zoneIndex(140,200),3);
+const x=stats([{t:0,bpm:100},{t:1,bpm:140},{t:10,bpm:160}],11,200);assert.equal(x.seconds,5);assert.equal(x.avg,136);assert.equal(x.peak,160);assert.equal(x.zones[1],1);assert.equal(x.zones[3],3);assert.equal(x.zones[4],1);
+assert.equal(stats([{t:0,bpm:100,end:0.5},{t:1,bpm:150}],2,200).seconds,1.5);
+assert.equal(stats([],10,200).avg,null);console.log('All core tests passed');
